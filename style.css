@@ -1,0 +1,215 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("assets/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* The brand variables are set from CAFE.primaryColor in app.js. */
+:root {
+  --ok: #1b7a43;
+  --error: #b3261e;
+  --gutter: 24px;
+  --settle: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  font: 400 17px/1.45 "Instrument Sans", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input { font: inherit; color: inherit; }
+button, a, label { touch-action: manipulation; }
+h1:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--brand-text); outline-offset: 3px; }
+
+h1 { font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+ol { list-style: none; padding: 0; }
+
+.sprite { position: absolute; }
+.icon { width: 24px; height: 24px; flex: none; }
+.icon-upright { transform: rotate(90deg); }
+.muted { color: var(--muted); }
+.noscript { padding: var(--gutter); }
+
+.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) var(--gutter) calc(32px + env(safe-area-inset-bottom));
+}
+
+/* Buttons */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 24px;
+  border: 2px solid var(--brand);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease-out;
+}
+.button:active { transform: scale(0.98); }
+.button:disabled { background: var(--tint); border-color: var(--tint); color: var(--muted); cursor: default; transform: none; }
+.button-inverse { background: var(--on-brand); border-color: var(--on-brand); color: var(--brand); }
+.button-outline { background: transparent; color: var(--brand-text); }
+.button-tall { min-height: 84px; font-size: 22px; }
+
+/* Café identity */
+.logo { display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #fff; }
+.logo-large { width: 112px; height: 112px; }
+.logo-button { padding: 0; border: 0; border-radius: 50%; background: none; }
+.topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; line-height: 1.3; }
+.topbar-name { font-weight: 600; }
+.topbar-link { margin-left: auto; padding: 12px 0 12px 16px; color: var(--brand-text); font-weight: 600; }
+
+/* 1. Welcome */
+body:has(.welcome:not([hidden])) { background: var(--brand); }
+.welcome { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; background: var(--brand); color: var(--on-brand); }
+.welcome :focus-visible { outline-color: var(--on-brand); }
+.welcome-brand { padding-top: 28px; }
+.cafe-name { margin-top: 20px; font-size: 24px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.welcome h1 { margin-bottom: 32px; font-size: clamp(44px, 13.5vw, 56px); line-height: 1; letter-spacing: -0.04em; }
+
+/* 2. Forms */
+form { margin-top: 28px; }
+.field { margin-bottom: 20px; }
+.field > label { display: block; margin-bottom: 8px; font-weight: 600; }
+input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1.5px solid var(--muted);
+  border-radius: 16px;
+  background: #fff;
+  font-size: 18px;
+}
+input[aria-invalid="true"] { border-color: var(--error) !important; border-width: 2px !important; }
+.prefixed { position: relative; }
+.prefixed span { position: absolute; left: 18px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 18px; font-weight: 600; pointer-events: none; }
+.prefixed input:not([type="checkbox"]) { padding-left: 62px; }
+.error { color: var(--error); font-weight: 500; }
+.error:not(:empty) { margin-top: 6px; }
+
+.consent { display: flex; align-items: center; gap: 14px; min-height: 56px; margin-bottom: 20px; cursor: pointer; }
+.consent input { width: 28px; height: 28px; flex: none; margin: 0; accent-color: var(--brand-text); }
+.note { margin-top: 14px; font-size: 16px; text-align: center; text-wrap: balance; }
+
+/* 3. Stamp card */
+.thanks { margin-top: 6px; font-size: 19px; color: var(--brand-text); font-weight: 500; }
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 20px;
+  padding: 24px 20px 20px;
+  border-radius: 28px;
+  background: #fff;
+  transition: color 0.3s;
+}
+/* The café colour that floods the card when the reward unlocks. */
+.card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--brand); clip-path: circle(0 at 85% 45%); }
+.card.ready { color: var(--on-brand); }
+.card.ready::before { clip-path: circle(150% at 85% 45%); }
+.card.unlocking::before { animation: flood 0.75s 0.35s var(--settle) backwards; }
+@keyframes flood { from { clip-path: circle(0 at 85% 45%); } }
+
+.stamps { display: grid; grid-template-columns: repeat(var(--columns), 1fr); gap: 12px; }
+.stamp { position: relative; display: grid; place-items: center; aspect-ratio: 1; border: 1.5px dashed var(--line); border-radius: 50%; color: var(--muted); font-weight: 500; }
+.stamp-ink { position: absolute; inset: -2px; display: none; place-items: center; border-radius: 50%; background: var(--brand); color: var(--on-brand); transform: rotate(var(--tilt)); }
+.stamp-ink::after { content: ""; position: absolute; inset: 4px; border: 1.5px solid currentColor; border-radius: 50%; opacity: 0.55; }
+.stamp-ink .icon { width: 46%; height: 46%; }
+.stamp.filled .stamp-ink { display: grid; }
+.stamp.filled { border-color: transparent; }
+.stamp.fresh .stamp-ink { animation: press 0.42s var(--settle); }
+@keyframes press {
+  0% { transform: rotate(calc(var(--tilt) - 16deg)) scale(1.9); opacity: 0; }
+  55% { transform: rotate(var(--tilt)) scale(0.9); opacity: 1; }
+  100% { transform: rotate(var(--tilt)) scale(1); }
+}
+
+.progress { margin-top: 20px; font-size: 19px; line-height: 1.35; }
+.progress strong { font-weight: 600; }
+.code { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1.5px solid var(--line); }
+.code-value { font-size: 38px; line-height: 1.1; font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 5. Reward ready */
+#ready-message { margin-bottom: 24px; }
+#ready-message h2 { margin-bottom: 8px; font-size: 42px; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+#ready-message p { font-size: 19px; }
+.card.unlocking #ready-message { animation: rise 0.45s 0.6s var(--settle) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+.card.ready .stamp-ink { background: var(--on-brand); color: var(--brand); }
+.card.ready .code { border-color: currentColor; }
+
+/* 4. Home screen tip */
+.tip { margin-top: 16px; padding: 18px 20px 20px; border-radius: 28px; background: var(--tint); }
+.tip-head { display: flex; align-items: flex-start; gap: 8px; }
+.tip-head h2 { flex: 1; font-size: 18px; }
+.icon-button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; margin: -8px -10px 0 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.platforms { display: flex; gap: 8px; margin: 14px 0; }
+.platforms button { min-height: 44px; padding: 0 18px; border: 1.5px solid var(--muted); border-radius: 999px; background: transparent; font-size: 16px; font-weight: 600; cursor: pointer; }
+.platforms button[aria-pressed="true"] { border-color: var(--brand-text); background: var(--brand-text); color: #fff; }
+.steps li { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+
+/* Demo controls */
+.demo-bar { margin-top: 24px; }
+.demo-links { display: flex; justify-content: space-between; margin-top: 4px; }
+.demo-links > * { min-height: 48px; padding: 12px 4px; border: 0; border-radius: 999px; background: none; color: var(--brand-text); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* 6. Staff */
+#staff-panel { margin-top: 28px; }
+input.digits:not([type="checkbox"]) { min-height: 72px; font-size: 34px; font-weight: 600; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.prefixed-large span { font-size: 34px; }
+.prefixed-large input:not([type="checkbox"]) { padding-left: 88px; }
+.staff-status { margin-top: 10px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.staff-actions { display: grid; gap: 12px; }
+.staff-done { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; color: var(--ok); font-size: 22px; font-weight: 600; visibility: hidden; }
+.staff-done .icon { width: 56px; height: 56px; }
+.staff-done.show { visibility: visible; animation: pop 0.25s var(--settle); }
+@keyframes pop { from { transform: scale(0.7); opacity: 0; } }
+
+/* Fake WhatsApp message */
+.toast {
+  position: fixed;
+  z-index: 10;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  gap: 12px;
+  width: min(calc(100% - 24px), 456px);
+  padding: 14px 18px;
+  border-radius: 22px;
+  background: #0f5132;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.35;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translate(-50%, -160%);
+  transition: transform 0.35s var(--settle), visibility 0s 0.35s;
+}
+.toast.show { visibility: visible; transform: translate(-50%, 0); transition: transform 0.35s var(--settle); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

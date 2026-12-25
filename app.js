@@ -1,0 +1,458 @@
+/* Switch cafés here. Everything on screen follows these values. */
+const CAFE = {
+  name: "Demo Café",
+  outlet: "Bandra West",
+  logo: "assets/logo.png",
+  primaryColor: "#6B4F3A",
+  rewardText: "Free coffee",
+  stampsNeeded: 8,
+  staffPin: "1234"
+};
+
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const total = CAFE.stampsNeeded;
+  const CODE_PREFIX = "LC-";
+  // Each café gets its own saved card, so switching CAFE never shows the last café's stamps.
+  const STORE_KEY = "liora-card:" + CAFE.name;
+
+  /* ---------- Reward wording ---------- */
+
+  const reward = CAFE.rewardText.trim();
+  const rewardLower = reward.charAt(0).toLowerCase() + reward.slice(1);
+  const freeItem = (reward.match(/^free\s+(.+)$/i) || [])[1];
+  const rewardPhrase = (freeItem ? "a " : "your ") + rewardLower;
+
+  function ordinal(n) {
+    const teen = n % 100 >= 11 && n % 100 <= 13;
+    return n + ((!teen && { 1: "st", 2: "nd", 3: "rd" }[n % 10]) || "th");
+  }
+
+  const rewardLine = freeItem
+    ? `Every ${ordinal(total)} ${freeItem} is on us.`
+    : `Collect ${total} stamps for ${rewardPhrase}.`;
+
+  /* ---------- Café colours ---------- */
+
+  const toRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const mix = (a, b, share) => a.map((v, i) => Math.round(v * share + b[i] * (1 - share)));
+  const css = (rgb) => `rgb(${rgb.join(",")})`;
+  const luminance = (rgb) => {
+    const [r, g, b] = rgb.map((v) => {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  function applyBrand() {
+    const white = [255, 255, 255];
+    const black = [20, 18, 17];
+    const brand = toRgb(CAFE.primaryColor);
+    const paper = mix(brand, white, 0.06);
+    const onBrand = contrast(brand, white) >= contrast(brand, black) ? white : black;
+    // Pale brand colours are darkened until they are readable as text.
+    let brandText = brand;
+    while (contrast(brandText, paper) < 4.8) brandText = mix(brandText, black, 0.9);
+
+    const vars = {
+      "--brand": css(brand),
+      "--on-brand": css(onBrand),
+      "--brand-text": css(brandText),
+      "--paper": css(paper),
+      "--tint": css(mix(brand, white, 0.14)),
+      "--line": css(mix(brand, white, 0.32)),
+      "--ink": css(mix(brand, black, 0.16)),
+      "--muted": css(mix(brand, black, 0.5))
+    };
+    // Muted text must also hold up when the brand colour is pale.
+    let muted = mix(brand, black, 0.5);
+    while (contrast(muted, paper) < 4.8) muted = mix(muted, black, 0.85);
+    vars["--muted"] = css(muted);
+
+    for (const [key, value] of Object.entries(vars)) {
+      document.documentElement.style.setProperty(key, value);
+    }
+  }
+
+  function applyCafe() {
+    applyBrand();
+    document.title = `${CAFE.name} rewards`;
+    $("meta-app-title").content = CAFE.name;
+    $("touch-icon").href = CAFE.logo;
+    $("favicon").href = CAFE.logo;
+    document.querySelectorAll("[data-cafe]").forEach((el) => {
+      el.textContent = CAFE[el.dataset.cafe] || "";
+    });
+    document.querySelectorAll("[data-logo]").forEach((img) => {
+      img.src = CAFE.logo;
+    });
+    $("reward-line").textContent = rewardLine;
+  }
+
+  /* ---------- Saved card (this phone only, no server) ---------- */
+
+  let memoryCard = null; // Used when the browser blocks localStorage.
+
+  function loadCard() {
+    let card = memoryCard;
+    try {
+      card = JSON.parse(localStorage.getItem(STORE_KEY)) || memoryCard;
+    } catch { /* keep the in-memory card */ }
+    if (card) card.stamps = Math.min(card.stamps, total);
+    return card;
+  }
+
+  function saveCard(card) {
+    memoryCard = card;
+    try {
+      if (card) localStorage.setItem(STORE_KEY, JSON.stringify(card));
+      else localStorage.removeItem(STORE_KEY);
+    } catch { /* in-memory card still works until refresh */ }
+  }
+
+  /* An iPhone home-screen app does not share storage with Safari. Keeping the
+     card in the link means the icon still opens the right card. */
+  const cardHash = (c) => `#card=${c.code}.${c.stamps}.${encodeURIComponent(c.name)}`;
+
+  function cardFromHash() {
+    const m = location.hash.match(/^#card=(LC-\d{4})\.(\d{1,2})\.(.+)$/);
+    if (!m) return null;
+    try {
+      return {
+        name: decodeURIComponent(m[3]).slice(0, 40),
+        code: m[1],
+        stamps: Math.min(Number(m[2]), total),
+        thanks: false,
+        tipDismissed: false
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  /* ---------- Stamp and redeem ---------- */
+
+  function addStamp() {
+    const card = loadCard();
+    if (!card || card.stamps >= total) return;
+    card.stamps += 1;
+    card.thanks = false;
+    saveCard(card);
+    if (card.stamps === total) {
+      setTimeout(() => whatsapp(`${reward} ready.`), 900);
+    }
+  }
+
+  function redeem() {
+    const card = loadCard();
+    if (!card || card.stamps < total) return;
+    card.stamps = 0;
+    card.thanks = true;
+    saveCard(card);
+  }
+
+  /* ---------- Fake WhatsApp message ---------- */
+
+  let toastTimer;
+  function whatsapp(message) {
+    $("toast-text").textContent = message;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 5000);
+  }
+
+  /* ---------- Screens ---------- */
+
+  let current = null;
+
+  function show(name) {
+    if (current === name) return;
+    $("toast").classList.remove("show");
+    const firstPaint = current === null;
+    current = name;
+    document.querySelectorAll("[data-screen]").forEach((el) => {
+      el.hidden = el.dataset.screen !== name;
+    });
+    const themed = name === "welcome" ? "--brand" : "--paper";
+    $("theme-color").content = document.documentElement.style.getPropertyValue(themed);
+    window.scrollTo(0, 0);
+    if (!firstPaint) {
+      const heading = document.querySelector(`[data-screen="${name}"] h1`);
+      heading.focus({ preventScroll: true });
+    }
+  }
+
+  function render() {
+    if (location.hash === "#staff") {
+      show("staff");
+      renderStaff();
+      return;
+    }
+    let card = loadCard();
+    if (!card) {
+      card = cardFromHash();
+      if (card) saveCard(card);
+    }
+    if (card) {
+      show("card");
+      renderCard(card);
+    } else {
+      show(location.hash === "#join" ? "join" : "welcome");
+    }
+  }
+
+  /* ---------- Stamp card ---------- */
+
+  let shownStamps = null; // What the customer last saw, so only new stamps animate.
+
+  function buildStamps() {
+    const columns = [4, 5, 3].find((n) => total % n === 0) || 4;
+    $("stamps").style.setProperty("--columns", columns);
+    for (let i = 0; i < total; i++) {
+      const li = document.createElement("li");
+      li.className = "stamp";
+      // Slightly uneven, the way a hand-inked stamp lands.
+      li.style.setProperty("--tilt", `${[-9, 5, -3, 11, -6, 8, -12, 4][i % 8]}deg`);
+      li.innerHTML =
+        `<span class="stamp-number">${i + 1}</span>` +
+        '<span class="stamp-ink"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg></span>';
+      $("stamps").append(li);
+    }
+  }
+
+  function renderCard(card) {
+    const ready = card.stamps >= total;
+    const before = shownStamps === null ? card.stamps : shownStamps;
+    const left = total - card.stamps;
+
+    if (location.hash !== cardHash(card)) {
+      history.replaceState(null, "", cardHash(card));
+    }
+
+    $("card-name").textContent = `Hi ${card.name}`;
+    $("card-code").textContent = card.code;
+    $("thanks").hidden = !card.thanks;
+
+    [...$("stamps").children].forEach((li, i) => {
+      const filled = i < card.stamps;
+      li.classList.toggle("filled", filled);
+      li.classList.toggle("fresh", filled && i >= before);
+    });
+    $("stamps").setAttribute("aria-label", `${card.stamps} of ${total} stamps collected`);
+
+    $("card").classList.toggle("ready", ready);
+    $("card").classList.toggle("unlocking", ready && before < total);
+    $("ready-message").hidden = !ready;
+    $("ready-title").textContent = `${reward} ready`;
+    $("progress").hidden = ready;
+    $("progress-count").textContent = `${card.stamps} of ${total}.`;
+    $("progress-left").textContent = `${left} more for ${rewardPhrase}.`;
+
+    const installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    $("tip").hidden = card.tipDismissed || installed || ready;
+    $("demo-stamp").textContent = ready ? "Demo: redeem" : "Demo: add stamp";
+    shownStamps = card.stamps;
+  }
+
+  /* ---------- Join form ---------- */
+
+  function phoneDigits() {
+    const digits = $("phone").value.replace(/\D/g, "");
+    if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+    if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+    return digits;
+  }
+
+  function setError(id, message) {
+    $(`${id}-error`).textContent = message;
+    $(id).setAttribute("aria-invalid", message ? "true" : "false");
+    return !message;
+  }
+
+  const checkName = () => setError("name", $("name").value.trim() ? "" : "Enter your name.");
+  const checkPhone = () =>
+    setError("phone", phoneDigits().length === 10 ? "" : "Enter a 10-digit mobile number.");
+
+  function setupJoin() {
+    const syncButton = () => { $("join-button").disabled = !$("consent").checked; };
+    // Some browsers restore a ticked box on refresh. Consent must always start unticked.
+    $("consent").checked = false;
+    window.addEventListener("pageshow", syncButton);
+    syncButton();
+
+    $("consent").addEventListener("change", syncButton);
+    $("name").addEventListener("input", () => { if ($("name-error").textContent) checkName(); });
+    $("phone").addEventListener("input", () => { if ($("phone-error").textContent) checkPhone(); });
+
+    $("join-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nameOk = checkName();
+      const phoneOk = checkPhone();
+      if (!nameOk || !phoneOk) {
+        $(nameOk ? "phone" : "name").focus();
+        return;
+      }
+      if (!$("consent").checked) return;
+
+      const ending = phoneDigits().slice(-4);
+      // The phone number is deliberately not saved: this is a prototype.
+      saveCard({
+        name: $("name").value.trim(),
+        code: CODE_PREFIX + (1000 + Math.floor(Math.random() * 9000)),
+        stamps: 1,
+        thanks: false,
+        tipDismissed: false
+      });
+      shownStamps = 0;
+      document.activeElement.blur();
+      $("join-form").reset();
+      syncButton();
+      render();
+      setTimeout(() => whatsapp(`Card link sent to ••••••${ending}.`), 900);
+    });
+  }
+
+  /* ---------- Add to home screen tip ---------- */
+
+  function setupTip() {
+    const choose = (platform) => {
+      for (const p of ["iphone", "android"]) {
+        $(`tab-${p}`).setAttribute("aria-pressed", String(p === platform));
+        $(`steps-${p}`).hidden = p !== platform;
+      }
+    };
+    choose(/android/i.test(navigator.userAgent) ? "android" : "iphone");
+    $("tab-iphone").addEventListener("click", () => choose("iphone"));
+    $("tab-android").addEventListener("click", () => choose("android"));
+    $("tip-close").addEventListener("click", () => {
+      const card = loadCard();
+      card.tipDismissed = true;
+      saveCard(card);
+      render();
+    });
+  }
+
+  /* ---------- Demo mode: tap the café logo three times ---------- */
+
+  function setupDemo() {
+    let taps = [];
+    $("demo-trigger").addEventListener("click", () => {
+      const now = Date.now();
+      taps = taps.filter((t) => now - t < 1200).concat(now);
+      if (taps.length < 3) return;
+      taps = [];
+      $("demo-bar").hidden = !$("demo-bar").hidden;
+    });
+
+    $("demo-stamp").addEventListener("click", () => {
+      const card = loadCard();
+      if (card.stamps >= total) redeem();
+      else addStamp();
+      render();
+      if (loadCard().stamps === total) {
+        // Stops a fast tapper from redeeming before the owner sees the reward.
+        $("demo-stamp").disabled = true;
+        setTimeout(() => { $("demo-stamp").disabled = false; }, 1500);
+      }
+    });
+
+    $("demo-reset").addEventListener("click", () => {
+      saveCard(null);
+      shownStamps = null;
+      $("demo-bar").hidden = true;
+      $("toast").classList.remove("show");
+      history.replaceState(null, "", location.pathname + location.search);
+      render();
+    });
+  }
+
+  /* ---------- Staff screen ---------- */
+
+  let unlocked = false;
+  let busy = false;
+
+  function staffCustomer() {
+    const card = loadCard();
+    return card && card.code === CODE_PREFIX + $("staff-code").value ? card : null;
+  }
+
+  function renderStaff() {
+    $("pin-form").hidden = unlocked;
+    $("staff-panel").hidden = !unlocked;
+    if (!unlocked) return;
+
+    const complete = $("staff-code").value.length === 4;
+    const card = staffCustomer();
+    const ready = Boolean(card) && card.stamps >= total;
+    $("staff-add").disabled = busy || !card || ready;
+    $("staff-redeem").disabled = busy || !ready;
+
+    let status = "Type the 4 digits on the customer’s card.";
+    if (card) status = `${card.name}: ${ready ? `${rewardLower} ready` : `${card.stamps} of ${total} stamps`}`;
+    else if (complete) status = "No card with that code on this phone. Check the digits.";
+    $("staff-status").textContent = status;
+  }
+
+  function staffAction(action, message) {
+    if (busy || !staffCustomer()) return;
+    action();
+    // The short pause also prevents a double tap from adding two stamps.
+    busy = true;
+    $("staff-done-text").textContent = message;
+    $("staff-done").classList.add("show");
+    renderStaff();
+    setTimeout(() => {
+      busy = false;
+      $("staff-done").classList.remove("show");
+      renderStaff();
+    }, 1200);
+  }
+
+  function setupStaff() {
+    const digitsOnly = (input) => { input.value = input.value.replace(/\D/g, "").slice(0, 4); };
+
+    $("pin").addEventListener("input", () => {
+      digitsOnly($("pin"));
+      setError("pin", "");
+      if ($("pin").value.length < 4) return;
+      if ($("pin").value === CAFE.staffPin) {
+        unlocked = true;
+        $("pin").value = "";
+        renderStaff();
+        $("staff-code").focus();
+      } else {
+        $("pin").value = "";
+        setError("pin", "Wrong PIN. Try again.");
+      }
+    });
+    $("pin-form").addEventListener("submit", (event) => event.preventDefault());
+
+    $("staff-code").addEventListener("input", () => {
+      digitsOnly($("staff-code"));
+      renderStaff();
+      // Drop the keyboard so both buttons are in view.
+      if (staffCustomer()) $("staff-code").blur();
+    });
+    $("staff-add").addEventListener("click", () => staffAction(addStamp, "Stamp added"));
+    $("staff-redeem").addEventListener("click", () => staffAction(redeem, "Redeemed"));
+  }
+
+  /* ---------- Start ---------- */
+
+  applyCafe();
+  buildStamps();
+  setupJoin();
+  setupTip();
+  setupDemo();
+  setupStaff();
+  window.addEventListener("hashchange", render);
+  window.addEventListener("storage", render); // Staff and card open in two tabs stay in step.
+  render();
+})();
