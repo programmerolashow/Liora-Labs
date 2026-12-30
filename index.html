@@ -32,15 +32,41 @@
 
   <!-- 1. Welcome -->
   <main class="screen welcome" data-screen="welcome" hidden>
-    <div class="welcome-brand">
-      <img class="logo logo-large" data-logo alt="" width="112" height="112">
-      <p class="cafe-name" data-cafe="name"></p>
-      <p data-cafe="outlet"></p>
+    <!-- Pour-over in silhouette. It is lit with the café's colour; on wide screens the whole kettle shows. -->
+    <div class="scene" aria-hidden="true">
+      <div class="light"></div>
+      <svg class="pour" viewBox="-190 0 380 700">
+        <g class="steam" fill="none" stroke-linecap="round" stroke-width="16">
+          <path d="M-58 268C-92 220-28 190-60 138S-40 62-66 20"/>
+          <path d="M62 262C92 222 34 184 66 140"/>
+        </g>
+        <path class="stream" d="M3 176V312"/>
+        <g class="shade">
+          <g transform="rotate(-9 3 172)">
+            <path class="stroke" stroke-width="15" d="M4 168C10 128 58 112 84 152C108 190 116 246 196 250"/>
+            <path d="M214 104H350L386 282Q388 294 376 294H188Q176 294 178 282Z"/>
+            <path d="M232 100Q234 84 250 84H314Q330 84 332 100Z"/>
+            <circle cx="282" cy="74" r="11"/>
+            <path class="stroke" stroke-width="17" d="M350 118C432 92 458 176 420 262"/>
+          </g>
+          <path d="M-128 300H128Q134 300 134 306T128 312H118L42 440H84Q90 440 90 446T84 452H-84Q-90 452-90 446T-84 440H-42L-118 312H-128Q-134 312-134 306T-128 300Z"/>
+          <path class="stroke" stroke-width="13" d="M-106 330C-172 322-168 404-66 398"/>
+          <path d="M-104 552H104Q116 600 108 636Q106 644 98 644H-98Q-106 644-108 636Q-116 600-104 552Z"/>
+        </g>
+        <path class="paper" d="M-120 300L-134 274Q-66 288 0 280T134 274L120 300Z"/>
+        <path class="glass" d="M-48 452H48V472Q92 500 104 552H-104Q-92 500-48 472Z"/>
+      </svg>
+      <div class="counter"></div>
     </div>
-    <div class="welcome-action">
-      <h1 id="reward-line" tabindex="-1"></h1>
-      <a class="button button-inverse" href="#join">Join and get your first stamp</a>
-    </div>
+    <header class="welcome-brand">
+      <img class="logo" data-logo alt="" width="56" height="56">
+      <div>
+        <p class="cafe-name" data-cafe="name"></p>
+        <p class="welcome-outlet" data-cafe="outlet"></p>
+      </div>
+    </header>
+    <h1 id="reward-line" tabindex="-1"></h1>
+    <a class="button button-light" href="#join">Join and get your first stamp</a>
   </main>
 
   <!-- 2. Join form -->

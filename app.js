@@ -51,6 +51,30 @@ const CAFE = {
     return (hi + 0.05) / (lo + 0.05);
   };
 
+  /* The stage light on the welcome and reward screens: the café's own hue, made
+     vivid enough to glow and kept dark enough for white text. */
+  function hslToRgb(h, s, l) {
+    const f = (n) => {
+      const k = (n + h * 12) % 12;
+      return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+    };
+    return [f(0), f(8), f(4)];
+  }
+  function stageColours(rgb) {
+    const [r, g, b] = rgb.map((v) => v / 255);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    const l = (max + min) / 2;
+    const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    let h = 0;
+    if (d) h = (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) / 6;
+    const vivid = s < 0.08 ? s : Math.max(s, 0.68); // Black, white and grey brands stay neutral.
+    let light = 0.46;
+    while (contrast(hslToRgb(h, vivid, light), [255, 255, 255]) < 4.8) light -= 0.01;
+    return { glow: hslToRgb(h, vivid, light), deep: hslToRgb(h, Math.min(vivid, 0.45), 0.05) };
+  }
+
   function applyBrand() {
     const white = [255, 255, 255];
     const black = [20, 18, 17];
@@ -61,7 +85,11 @@ const CAFE = {
     let brandText = brand;
     while (contrast(brandText, paper) < 4.8) brandText = mix(brandText, black, 0.9);
 
+    const { glow, deep } = stageColours(brand);
+
     const vars = {
+      "--glow": css(glow),
+      "--deep": css(deep),
       "--brand": css(brand),
       "--on-brand": css(onBrand),
       "--brand-text": css(brandText),
@@ -172,6 +200,13 @@ const CAFE = {
 
   let current = null;
 
+  // "ready" is the card screen with the stage light on.
+  function setView(view) {
+    document.body.dataset.view = view;
+    const dark = view === "welcome" || view === "ready";
+    $("theme-color").content = document.documentElement.style.getPropertyValue(dark ? "--deep" : "--paper");
+  }
+
   function show(name) {
     if (current === name) return;
     $("toast").classList.remove("show");
@@ -180,8 +215,7 @@ const CAFE = {
     document.querySelectorAll("[data-screen]").forEach((el) => {
       el.hidden = el.dataset.screen !== name;
     });
-    const themed = name === "welcome" ? "--brand" : "--paper";
-    $("theme-color").content = document.documentElement.style.getPropertyValue(themed);
+    setView(name);
     window.scrollTo(0, 0);
     if (!firstPaint) {
       const heading = document.querySelector(`[data-screen="${name}"] h1`);
@@ -247,6 +281,7 @@ const CAFE = {
     });
     $("stamps").setAttribute("aria-label", `${card.stamps} of ${total} stamps collected`);
 
+    setView(ready ? "ready" : "card");
     $("card").classList.toggle("ready", ready);
     $("card").classList.toggle("unlocking", ready && before < total);
     $("ready-message").hidden = !ready;

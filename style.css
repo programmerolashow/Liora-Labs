@@ -26,12 +26,21 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Stage light on: the welcome screen and an unlocked reward. */
+body[data-view="welcome"], body[data-view="ready"] {
+  --ink: #fff;
+  --muted: rgb(255 255 255 / 0.78);
+  --brand-text: #fff;
+  background-color: var(--deep);
+}
+body[data-view="ready"] { transition: background-color 0.4s; }
+
 button, input { font: inherit; color: inherit; }
 button, a, label { touch-action: manipulation; }
 h1:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--brand-text); outline-offset: 3px; }
 
-h1 { font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: 38px; line-height: 1.05; font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
 h2 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
 ol { list-style: none; padding: 0; }
 
@@ -70,25 +79,62 @@ ol { list-style: none; padding: 0; }
 }
 .button:active { transform: scale(0.98); }
 .button:disabled { background: var(--tint); border-color: var(--tint); color: var(--muted); cursor: default; transform: none; }
-.button-inverse { background: var(--on-brand); border-color: var(--on-brand); color: var(--brand); }
+.button-light, [data-view="ready"] .button { background: #fff; border-color: #fff; color: var(--deep); }
+[data-view="ready"] .button:disabled { opacity: 0.5; }
 .button-outline { background: transparent; color: var(--brand-text); }
 .button-tall { min-height: 84px; font-size: 22px; }
 
 /* Café identity */
 .logo { display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #fff; }
-.logo-large { width: 112px; height: 112px; }
 .logo-button { padding: 0; border: 0; border-radius: 50%; background: none; }
 .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; line-height: 1.3; }
 .topbar-name { font-weight: 600; }
 .topbar-link { margin-left: auto; padding: 12px 0 12px 16px; color: var(--brand-text); font-weight: 600; }
 
 /* 1. Welcome */
-body:has(.welcome:not([hidden])) { background: var(--brand); }
-.welcome { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; background: var(--brand); color: var(--on-brand); }
-.welcome :focus-visible { outline-color: var(--on-brand); }
-.welcome-brand { padding-top: 28px; }
-.cafe-name { margin-top: 20px; font-size: 24px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
-.welcome h1 { margin-bottom: 32px; font-size: clamp(44px, 13.5vw, 56px); line-height: 1; letter-spacing: -0.04em; }
+.welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: none;
+  text-align: center;
+}
+.welcome-brand { display: flex; align-items: center; gap: 14px; text-align: left; line-height: 1.25; }
+.welcome-brand .logo { width: 56px; height: 56px; }
+.cafe-name { font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+.welcome h1 {
+  max-width: 9em;
+  margin: auto 0 clamp(28px, 6vh, 56px);
+  font-size: clamp(48px, 15vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.welcome .button { max-width: 432px; }
+
+.scene { position: absolute; inset: 0; z-index: -1; }
+.light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse max(78vw, 46vh) 56vh at 50% 40%, var(--glow) 22%, color-mix(in srgb, var(--glow) 88%, transparent) 42%, color-mix(in srgb, var(--glow) 50%, transparent) 66%, color-mix(in srgb, var(--glow) 16%, transparent) 86%, transparent);
+  animation: light-up 0.9s ease-out;
+}
+@keyframes light-up { from { opacity: 0; } }
+.pour { position: absolute; left: 50%; bottom: 96px; height: min(78vh, 740px); transform: translateX(-50%); overflow: visible; }
+.shade { fill: var(--deep); }
+.shade .stroke { fill: none; stroke: var(--deep); stroke-linecap: round; }
+.paper { fill: var(--deep); opacity: 0.55; }
+.glass { fill: var(--deep); opacity: 0.62; }
+.stream { stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0.85; }
+.steam { stroke: #fff; opacity: 0.16; filter: blur(9px); }
+.steam path { animation: drift 7s ease-in-out infinite alternate; }
+.steam path + path { animation-duration: 9s; }
+@keyframes drift { to { transform: translate(10px, -26px); } }
+/* The counter the coffee stands on. It also keeps the button on a dark ground. */
+.counter { position: absolute; inset: auto 0 0; height: calc(96px + min(78vh, 740px) * 0.09); background: var(--deep); }
 
 /* 2. Forms */
 form { margin-top: 28px; }
@@ -122,13 +168,14 @@ input[aria-invalid="true"] { border-color: var(--error) !important; border-width
   overflow: hidden;
   margin-top: 20px;
   padding: 24px 20px 20px;
+  border: 1px solid var(--line);
   border-radius: 28px;
   background: #fff;
-  transition: color 0.3s;
+  transition: color 0.2s 0.35s, border-color 0.2s 0.5s;
 }
 /* The café colour that floods the card when the reward unlocks. */
-.card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--brand); clip-path: circle(0 at 85% 45%); }
-.card.ready { color: var(--on-brand); }
+.card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--glow); clip-path: circle(0 at 85% 45%); }
+.card.ready { color: #fff; border-color: var(--glow); }
 .card.ready::before { clip-path: circle(150% at 85% 45%); }
 .card.unlocking::before { animation: flood 0.75s 0.35s var(--settle) backwards; }
 @keyframes flood { from { clip-path: circle(0 at 85% 45%); } }
@@ -154,11 +201,11 @@ input[aria-invalid="true"] { border-color: var(--error) !important; border-width
 
 /* 5. Reward ready */
 #ready-message { margin-bottom: 24px; }
-#ready-message h2 { margin-bottom: 8px; font-size: 42px; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+#ready-message h2 { margin-bottom: 10px; font-size: clamp(46px, 14vw, 56px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 #ready-message p { font-size: 19px; }
 .card.unlocking #ready-message { animation: rise 0.45s 0.6s var(--settle) backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
-.card.ready .stamp-ink { background: var(--on-brand); color: var(--brand); }
+.card.ready .stamp-ink { background: #fff; color: var(--glow); }
 .card.ready .code { border-color: currentColor; }
 
 /* 4. Home screen tip */
@@ -166,9 +213,9 @@ input[aria-invalid="true"] { border-color: var(--error) !important; border-width
 .tip-head { display: flex; align-items: flex-start; gap: 8px; }
 .tip-head h2 { flex: 1; font-size: 18px; }
 .icon-button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; margin: -8px -10px 0 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.platforms { display: flex; gap: 8px; margin: 14px 0; }
-.platforms button { min-height: 44px; padding: 0 18px; border: 1.5px solid var(--muted); border-radius: 999px; background: transparent; font-size: 16px; font-weight: 600; cursor: pointer; }
-.platforms button[aria-pressed="true"] { border-color: var(--brand-text); background: var(--brand-text); color: #fff; }
+.platforms { display: flex; margin: 14px 0; padding: 4px; border-radius: 999px; background: #fff; }
+.platforms button { flex: 1; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; font-size: 16px; font-weight: 600; cursor: pointer; }
+.platforms button[aria-pressed="true"] { background: var(--brand-text); color: #fff; }
 .steps li { display: flex; align-items: center; gap: 12px; min-height: 36px; }
 
 /* Demo controls */

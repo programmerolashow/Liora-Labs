@@ -4,7 +4,7 @@ A clickable phone prototype of the Liora Club stamp card. Plain HTML, CSS and Ja
 
 ## Switch café
 
-Edit the `CAFE` object at the top of `app.js`. Put the logo in `assets/` (square, 256 px, solid background). `primaryColor` must be a 6-digit hex value.
+Edit the `CAFE` object at the top of `app.js`. Put the logo in `assets/` (square, 256 px, solid background). `primaryColor` must be a 6-digit hex value. The stage light on the welcome and reward screens is a vivid version of the same colour, always dark enough for white text.
 
 Rewards starting with "Free" read as "Every 8th coffee is on us." Anything else, such as "Tasting flight for two", reads as "Collect 8 stamps for your tasting flight for two."
 
