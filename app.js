@@ -51,62 +51,34 @@ const CAFE = {
     return (hi + 0.05) / (lo + 0.05);
   };
 
-  /* The stage light on the welcome and reward screens: the café's own hue, made
-     vivid enough to glow and kept dark enough for white text. */
-  function hslToRgb(h, s, l) {
-    const f = (n) => {
-      const k = (n + h * 12) % 12;
-      return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
-    };
-    return [f(0), f(8), f(4)];
-  }
-  function stageColours(rgb) {
-    const [r, g, b] = rgb.map((v) => v / 255);
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const d = max - min;
-    const l = (max + min) / 2;
-    const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
-    let h = 0;
-    if (d) h = (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) / 6;
-    const vivid = s < 0.08 ? s : Math.max(s, 0.68); // Black, white and grey brands stay neutral.
-    let light = 0.46;
-    while (contrast(hslToRgb(h, vivid, light), [255, 255, 255]) < 4.8) light -= 0.01;
-    return { glow: hslToRgb(h, vivid, light), deep: hslToRgb(h, Math.min(vivid, 0.45), 0.05) };
-  }
+  const darkenUntil = (rgb, other, ratio) => {
+    while (contrast(rgb, other) < ratio) rgb = mix(rgb, [20, 18, 17], 0.92);
+    return rgb;
+  };
 
+  /* Cream paper and near-black ink stay constant; everything else is the café's colour. */
   function applyBrand() {
     const white = [255, 255, 255];
     const black = [20, 18, 17];
     const brand = toRgb(CAFE.primaryColor);
-    const paper = mix(brand, white, 0.06);
-    const onBrand = contrast(brand, white) >= contrast(brand, black) ? white : black;
-    // Pale brand colours are darkened until they are readable as text.
-    let brandText = brand;
-    while (contrast(brandText, paper) < 4.8) brandText = mix(brandText, black, 0.9);
-
-    const { glow, deep } = stageColours(brand);
+    const paper = mix(brand, [250, 246, 238], 0.03);
+    const deep = darkenUntil(mix(brand, black, 0.6), white, 9);
 
     const vars = {
-      "--glow": css(glow),
-      "--deep": css(deep),
       "--brand": css(brand),
-      "--on-brand": css(onBrand),
-      "--brand-text": css(brandText),
+      "--on-brand": css(contrast(brand, white) >= contrast(brand, black) ? white : black),
+      "--brand-text": css(darkenUntil(brand, paper, 4.8)), // Pale colours are darkened to stay readable.
+      "--deep": css(deep),
       "--paper": css(paper),
-      "--tint": css(mix(brand, white, 0.14)),
-      "--line": css(mix(brand, white, 0.32)),
+      "--tint": css(mix(brand, paper, 0.09)),
+      "--line": css(mix(brand, paper, 0.26)),
       "--ink": css(mix(brand, black, 0.16)),
-      "--muted": css(mix(brand, black, 0.5))
+      "--muted": css(darkenUntil(mix(brand, black, 0.55), paper, 5.2))
     };
-    // Muted text must also hold up when the brand colour is pale.
-    let muted = mix(brand, black, 0.5);
-    while (contrast(muted, paper) < 4.8) muted = mix(muted, black, 0.85);
-    vars["--muted"] = css(muted);
-
     for (const [key, value] of Object.entries(vars)) {
       document.documentElement.style.setProperty(key, value);
     }
+    $("theme-color").content = css(paper);
   }
 
   function applyCafe() {
@@ -122,6 +94,8 @@ const CAFE = {
       img.src = CAFE.logo;
     });
     $("reward-line").textContent = rewardLine;
+    $("reward-line").classList.toggle("long", rewardLine.length > 34);
+    $("welcome-lead").textContent = "Collect a stamp each time you visit. Your card lives on your phone.";
   }
 
   /* ---------- Saved card (this phone only, no server) ---------- */
@@ -133,11 +107,14 @@ const CAFE = {
     try {
       card = JSON.parse(localStorage.getItem(STORE_KEY)) || memoryCard;
     } catch { /* keep the in-memory card */ }
-    if (card) card.stamps = Math.min(card.stamps, total);
+    if (!card) return null;
+    card.stamps = Math.min(card.stamps, total);
+    card.redemptions = card.redemptions || [];
     return card;
   }
 
   function saveCard(card) {
+    if (card) card.rewardReady = card.stamps >= total;
     memoryCard = card;
     try {
       if (card) localStorage.setItem(STORE_KEY, JSON.stringify(card));
@@ -156,9 +133,11 @@ const CAFE = {
       return {
         name: decodeURIComponent(m[3]).slice(0, 40),
         code: m[1],
-        stamps: Math.min(Number(m[2]), total),
+        // A link alone never unlocks a reward, so an old one cannot be redeemed twice.
+        stamps: Math.min(Number(m[2]), total - 1),
         thanks: false,
-        tipDismissed: false
+        tipDismissed: false,
+        redemptions: []
       };
     } catch {
       return null;
@@ -174,7 +153,7 @@ const CAFE = {
     card.thanks = false;
     saveCard(card);
     if (card.stamps === total) {
-      setTimeout(() => whatsapp(`${reward} ready.`), 900);
+      setTimeout(() => whatsapp(`WhatsApp sent: ${rewardLower} ready.`), 900);
     }
   }
 
@@ -183,6 +162,7 @@ const CAFE = {
     if (!card || card.stamps < total) return;
     card.stamps = 0;
     card.thanks = true;
+    card.redemptions.push(new Date().toISOString());
     saveCard(card);
   }
 
@@ -199,13 +179,7 @@ const CAFE = {
   /* ---------- Screens ---------- */
 
   let current = null;
-
-  // "ready" is the card screen with the stage light on.
-  function setView(view) {
-    document.body.dataset.view = view;
-    const dark = view === "welcome" || view === "ready";
-    $("theme-color").content = document.documentElement.style.getPropertyValue(dark ? "--deep" : "--paper");
-  }
+  let unlocked = false; // Staff PIN entered.
 
   function show(name) {
     if (current === name) return;
@@ -215,7 +189,9 @@ const CAFE = {
     document.querySelectorAll("[data-screen]").forEach((el) => {
       el.hidden = el.dataset.screen !== name;
     });
-    setView(name);
+    document.body.dataset.view = name;
+    if (name !== "staff") unlocked = false; // Leaving the staff screen locks it again.
+    if (name !== "card") toggleDemo(false);
     window.scrollTo(0, 0);
     if (!firstPaint) {
       const heading = document.querySelector(`[data-screen="${name}"] h1`);
@@ -246,23 +222,26 @@ const CAFE = {
 
   let shownStamps = null; // What the customer last saw, so only new stamps animate.
 
-  function buildStamps() {
+  function buildStamps(container, inked = 0) {
     const columns = [4, 5, 3].find((n) => total % n === 0) || 4;
-    $("stamps").style.setProperty("--columns", columns);
+    container.style.setProperty("--columns", columns);
     for (let i = 0; i < total; i++) {
-      const li = document.createElement("li");
-      li.className = "stamp";
+      const stamp = document.createElement("div");
+      const last = i === total - 1;
+      stamp.className = `stamp${last ? " reward" : ""}${i < inked ? " filled" : ""}`;
       // Slightly uneven, the way a hand-inked stamp lands.
-      li.style.setProperty("--tilt", `${[-9, 5, -3, 11, -6, 8, -12, 4][i % 8]}deg`);
-      li.innerHTML =
-        `<span class="stamp-number">${i + 1}</span>` +
-        '<span class="stamp-ink"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg></span>';
-      $("stamps").append(li);
+      stamp.style.setProperty("--tilt", `${[-9, 5, -3, 11, -6, 8, -12, 4][i % 8]}deg`);
+      stamp.style.setProperty("--i", i);
+      stamp.innerHTML =
+        (last ? '<svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg>' : `<span>${i + 1}</span>`) +
+        '<span class="ink" aria-hidden="true"><svg class="seal"><use href="#i-seal"/></svg>' +
+        '<svg class="icon"><use href="#i-cup"/></svg></span>';
+      container.append(stamp);
     }
   }
 
   function renderCard(card) {
-    const ready = card.stamps >= total;
+    const ready = card.rewardReady = card.stamps >= total;
     const before = shownStamps === null ? card.stamps : shownStamps;
     const left = total - card.stamps;
 
@@ -270,29 +249,33 @@ const CAFE = {
       history.replaceState(null, "", cardHash(card));
     }
 
-    $("card-name").textContent = `Hi ${card.name}`;
+    $("card-name").textContent = `Hi, ${card.name}.`;
     $("card-code").textContent = card.code;
-    $("thanks").hidden = !card.thanks;
+    $("card-lead").textContent = card.thanks ? "Thanks for coming back."
+      : ready ? "This one’s on us."
+      : card.stamps === 1 && !card.redemptions.length ? "Welcome. Your first stamp is on the card."
+      : left === 1 ? "One more visit to go."
+      : "Good to see you again.";
 
-    [...$("stamps").children].forEach((li, i) => {
+    [...$("stamps").children].forEach((stamp, i) => {
       const filled = i < card.stamps;
-      li.classList.toggle("filled", filled);
-      li.classList.toggle("fresh", filled && i >= before);
+      stamp.classList.toggle("filled", filled);
+      stamp.classList.toggle("fresh", filled && i >= before);
     });
     $("stamps").setAttribute("aria-label", `${card.stamps} of ${total} stamps collected`);
 
-    setView(ready ? "ready" : "card");
     $("card").classList.toggle("ready", ready);
-    $("card").classList.toggle("unlocking", ready && before < total);
+    if (!ready || before < total) $("card").classList.toggle("unlocking", ready);
     $("ready-message").hidden = !ready;
-    $("ready-title").textContent = `${reward} ready`;
+    $("ready-title").textContent = `${reward} ready.`;
     $("progress").hidden = ready;
-    $("progress-count").textContent = `${card.stamps} of ${total}.`;
-    $("progress-left").textContent = `${left} more for ${rewardPhrase}.`;
+    $("progress-count").textContent = `${card.stamps} of ${total} stamps`;
+    $("progress-left").textContent = `${left} more for ${rewardPhrase}`;
 
     const installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
     $("tip").hidden = card.tipDismissed || installed || ready;
-    $("demo-stamp").textContent = ready ? "Demo: redeem" : "Demo: add stamp";
+    $("demo-stamp").disabled = ready;
+    $("demo-redeem").disabled = !ready;
     shownStamps = card.stamps;
   }
 
@@ -311,46 +294,61 @@ const CAFE = {
     return !message;
   }
 
-  const checkName = () => setError("name", $("name").value.trim() ? "" : "Enter your name.");
-  const checkPhone = () =>
-    setError("phone", phoneDigits().length === 10 ? "" : "Enter a 10-digit mobile number.");
+  const nameValid = () => $("name").value.trim() !== "";
+  const phoneValid = () => phoneDigits().length === 10;
+  const checkName = () => setError("name", nameValid() ? "" : "Enter your name.");
+  const checkPhone = () => setError("phone", phoneValid() ? "" : "Enter a 10-digit mobile number.");
+  const checkConsent = () => setError("consent", $("consent").checked ? "" : "Tick the box to join.");
 
   function setupJoin() {
-    const syncButton = () => { $("join-button").disabled = !$("consent").checked; };
+    const syncButton = () => {
+      $("join-button").disabled = !(nameValid() && phoneValid() && $("consent").checked);
+    };
     // Some browsers restore a ticked box on refresh. Consent must always start unticked.
     $("consent").checked = false;
     window.addEventListener("pageshow", syncButton);
     syncButton();
 
-    $("consent").addEventListener("change", syncButton);
+    $("join-form").addEventListener("input", syncButton);
+    $("consent").addEventListener("change", () => {
+      checkConsent();
+      syncButton();
+    });
     $("name").addEventListener("input", () => { if ($("name-error").textContent) checkName(); });
-    $("phone").addEventListener("input", () => { if ($("phone-error").textContent) checkPhone(); });
+    $("phone").addEventListener("input", () => {
+      if ($("phone-error").textContent || phoneDigits().length > 10) checkPhone();
+    });
+    // Errors appear when someone leaves a field, not while they are still typing.
+    $("name").addEventListener("blur", () => { if ($("name").value) checkName(); });
+    $("phone").addEventListener("blur", () => { if ($("phone").value) checkPhone(); });
+    // The button is disabled until the form is valid, so Enter explains what is missing.
+    $("join-form").addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || !$("join-button").disabled) return;
+      if (event.target !== $("name") && event.target !== $("phone")) return;
+      event.preventDefault();
+      if (event.target === $("name") && checkName() && !$("phone").value) return $("phone").focus();
+      const missing = [["name", checkName()], ["phone", checkPhone()], ["consent", checkConsent()]].find(([, ok]) => !ok);
+      if (missing) $(missing[0]).focus();
+    });
 
     $("join-form").addEventListener("submit", (event) => {
       event.preventDefault();
-      const nameOk = checkName();
-      const phoneOk = checkPhone();
-      if (!nameOk || !phoneOk) {
-        $(nameOk ? "phone" : "name").focus();
-        return;
-      }
-      if (!$("consent").checked) return;
-
-      const ending = phoneDigits().slice(-4);
-      // The phone number is deliberately not saved: this is a prototype.
+      if (![checkName(), checkPhone(), checkConsent()].every(Boolean)) return;
       saveCard({
         name: $("name").value.trim(),
+        phone: "+91" + phoneDigits(), // Made-up numbers only. Stays in this browser.
         code: CODE_PREFIX + (1000 + Math.floor(Math.random() * 9000)),
         stamps: 1,
         thanks: false,
-        tipDismissed: false
+        tipDismissed: false,
+        redemptions: []
       });
       shownStamps = 0;
       document.activeElement.blur();
       $("join-form").reset();
       syncButton();
       render();
-      setTimeout(() => whatsapp(`Card link sent to ••••••${ending}.`), 900);
+      setTimeout(() => whatsapp("WhatsApp welcome message sent successfully."), 1100);
     });
   }
 
@@ -374,35 +372,26 @@ const CAFE = {
     });
   }
 
-  /* ---------- Demo mode: tap the café logo three times ---------- */
+  /* ---------- Demo mode ---------- */
+
+  function toggleDemo(open) {
+    $("demo-dock").hidden = !open;
+    $("demo-toggle").setAttribute("aria-expanded", String(open));
+    document.body.classList.toggle("demo-open", open);
+  }
 
   function setupDemo() {
-    let taps = [];
-    $("demo-trigger").addEventListener("click", () => {
-      const now = Date.now();
-      taps = taps.filter((t) => now - t < 1200).concat(now);
-      if (taps.length < 3) return;
-      taps = [];
-      $("demo-bar").hidden = !$("demo-bar").hidden;
+    $("demo-toggle").addEventListener("click", () => {
+      toggleDemo(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
-
-    $("demo-stamp").addEventListener("click", () => {
-      const card = loadCard();
-      if (card.stamps >= total) redeem();
-      else addStamp();
-      render();
-      if (loadCard().stamps === total) {
-        // Stops a fast tapper from redeeming before the owner sees the reward.
-        $("demo-stamp").disabled = true;
-        setTimeout(() => { $("demo-stamp").disabled = false; }, 1500);
-      }
-    });
-
+    $("demo-close").addEventListener("click", () => toggleDemo(false));
+    $("demo-stamp").addEventListener("click", () => { addStamp(); render(); });
+    $("demo-redeem").addEventListener("click", () => { redeem(); render(); });
     $("demo-reset").addEventListener("click", () => {
       saveCard(null);
       shownStamps = null;
-      $("demo-bar").hidden = true;
-      $("toast").classList.remove("show");
+      $("staff-code").value = "";
       history.replaceState(null, "", location.pathname + location.search);
       render();
     });
@@ -410,7 +399,6 @@ const CAFE = {
 
   /* ---------- Staff screen ---------- */
 
-  let unlocked = false;
   let busy = false;
 
   function staffCustomer() {
@@ -482,7 +470,8 @@ const CAFE = {
   /* ---------- Start ---------- */
 
   applyCafe();
-  buildStamps();
+  buildStamps($("stamps"));
+  buildStamps($("preview-stamps"), 1);
   setupJoin();
   setupTip();
   setupDemo();

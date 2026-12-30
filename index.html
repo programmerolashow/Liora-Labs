@@ -6,7 +6,7 @@
   <title>Rewards card</title>
   <meta name="description" content="A digital stamp card for your café.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" id="theme-color" content="#ffffff">
+  <meta name="theme-color" id="theme-color" content="#f8f4ec">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" id="meta-app-title" content="Rewards">
@@ -15,6 +15,9 @@
   <link rel="apple-touch-icon" id="touch-icon" href="assets/logo.png">
   <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <!-- Display serif. Loads after first paint; Georgia stands in until then, or offline. -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@72,500&amp;display=swap" media="print" onload="this.media='all'">
 </head>
 <body>
   <!-- Icons: Solar by 480 Design, CC BY 4.0 -->
@@ -26,106 +29,89 @@
     <symbol id="i-menu" viewBox="0 0 24 24"><path fill="currentColor" d="M7 12C7 13.1046 6.10457 14 5 14C3.89543 14 3 13.1046 3 12C3 10.8954 3.89543 10 5 10C6.10457 10 7 10.8954 7 12Z"/><path fill="currentColor" d="M14 12C14 13.1046 13.1046 14 12 14C10.8954 14 10 13.1046 10 12C10 10.8954 10.8954 10 12 10C13.1046 10 14 10.8954 14 12Z"/><path fill="currentColor" d="M21 12C21 13.1046 20.1046 14 19 14C17.8954 14 17 13.1046 17 12C17 10.8954 17.8954 10 19 10C20.1046 10 21 10.8954 21 12Z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM16.0303 8.96967C16.3232 9.26256 16.3232 9.73744 16.0303 10.0303L11.0303 15.0303C10.7374 15.3232 10.2626 15.3232 9.96967 15.0303L7.96967 13.0303C7.67678 12.7374 7.67678 12.2626 7.96967 11.9697C8.26256 11.6768 8.73744 11.6768 9.03033 11.9697L10.5 13.4393L12.7348 11.2045L14.9697 8.96967C15.2626 8.67678 15.7374 8.67678 16.0303 8.96967Z" clip-rule="evenodd"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C10.4003 22 8.88867 21.6239 7.54785 20.9561C7.19153 20.7786 6.78396 20.7204 6.39941 20.8232L4.17383 21.4189C3.20749 21.6775 2.3225 20.7925 2.58105 19.8262L3.17676 17.6006C3.27965 17.216 3.22142 16.8085 3.04395 16.4521C2.37612 15.1113 2 13.5997 2 12C2 6.47715 6.47715 2 12 2ZM7.99121 11C7.43893 11 6.99121 11.4477 6.99121 12C6.99121 12.5523 7.43893 13 7.99121 13C8.54327 12.9997 8.99121 12.5521 8.99121 12C8.99121 11.4479 8.54327 11.0003 7.99121 11ZM12 11C11.4477 11 11 11.4477 11 12C11 12.5523 11.4477 13 12 13C12.5523 13 13 12.5523 13 12C13 11.4477 12.5523 11 12 11ZM16.0088 11C15.4565 11 15.0088 11.4477 15.0088 12C15.0088 12.5523 15.4565 13 16.0088 13C16.5611 13 17.0088 12.5523 17.0088 12C17.0088 11.4477 16.5611 11 16.0088 11Z" clip-rule="evenodd"/></symbol>
+    <symbol id="i-seal" viewBox="0 0 100 100"><path fill="currentColor" d="M99.1 50.0L98.1 52.3L96.0 54.4L94.8 56.4L95.4 58.8L96.8 61.4L97.1 63.8L95.5 65.7L92.9 67.2L91.2 68.8L91.1 71.2L91.7 74.1L91.3 76.5L89.2 77.9L86.4 78.6L84.2 79.7L83.5 81.9L83.2 84.8L82.2 87.1L79.8 87.8L76.8 87.7L74.5 88.1L73.1 90.1L72.1 92.8L70.4 94.7L67.9 94.7L65.1 93.7L62.8 93.5L60.9 94.9L59.1 97.3L57.0 98.6L54.6 97.9L52.2 96.2L50.0 95.3L47.8 96.2L45.4 97.9L43.0 98.6L40.9 97.3L39.1 94.9L37.2 93.5L34.9 93.7L32.1 94.7L29.6 94.7L27.9 92.8L26.9 90.1L25.5 88.1L23.2 87.7L20.2 87.8L17.8 87.1L16.8 84.8L16.5 81.9L15.8 79.7L13.6 78.6L10.8 77.9L8.7 76.5L8.3 74.1L8.9 71.2L8.8 68.8L7.1 67.2L4.5 65.7L2.9 63.8L3.2 61.4L4.6 58.8L5.2 56.4L4.0 54.4L1.9 52.3L0.9 50.0L1.9 47.7L4.0 45.6L5.2 43.6L4.6 41.2L3.2 38.6L2.9 36.2L4.5 34.3L7.1 32.8L8.8 31.2L8.9 28.8L8.3 25.9L8.7 23.5L10.8 22.1L13.6 21.4L15.8 20.3L16.5 18.1L16.8 15.2L17.8 12.9L20.2 12.2L23.2 12.3L25.5 11.9L26.9 9.9L27.9 7.2L29.6 5.3L32.1 5.3L34.9 6.3L37.2 6.5L39.1 5.1L40.9 2.7L43.0 1.4L45.4 2.1L47.8 3.8L50.0 4.7L52.2 3.8L54.6 2.1L57.0 1.4L59.1 2.7L60.9 5.1L62.8 6.5L65.1 6.3L67.9 5.3L70.4 5.3L72.1 7.2L73.1 9.9L74.5 11.9L76.8 12.3L79.8 12.2L82.2 12.9L83.2 15.2L83.5 18.1L84.2 20.3L86.4 21.4L89.2 22.1L91.3 23.5L91.7 25.9L91.1 28.8L91.2 31.2L92.9 32.8L95.5 34.3L97.1 36.2L96.8 38.6L95.4 41.2L94.8 43.6L96.0 45.6L98.1 47.7Z"/></symbol>
   </svg>
 
   <noscript><p class="noscript">Turn on JavaScript to open your card.</p></noscript>
 
   <!-- 1. Welcome -->
   <main class="screen welcome" data-screen="welcome" hidden>
-    <!-- Pour-over in silhouette. It is lit with the café's colour; on wide screens the whole kettle shows. -->
-    <div class="scene" aria-hidden="true">
-      <div class="light"></div>
-      <svg class="pour" viewBox="-190 0 380 700">
-        <g class="steam" fill="none" stroke-linecap="round" stroke-width="16">
-          <path d="M-58 268C-92 220-28 190-60 138S-40 62-66 20"/>
-          <path d="M62 262C92 222 34 184 66 140"/>
-        </g>
-        <path class="stream" d="M3 176V312"/>
-        <g class="shade">
-          <g transform="rotate(-9 3 172)">
-            <path class="stroke" stroke-width="15" d="M4 168C10 128 58 112 84 152C108 190 116 246 196 250"/>
-            <path d="M214 104H350L386 282Q388 294 376 294H188Q176 294 178 282Z"/>
-            <path d="M232 100Q234 84 250 84H314Q330 84 332 100Z"/>
-            <circle cx="282" cy="74" r="11"/>
-            <path class="stroke" stroke-width="17" d="M350 118C432 92 458 176 420 262"/>
-          </g>
-          <path d="M-128 300H128Q134 300 134 306T128 312H118L42 440H84Q90 440 90 446T84 452H-84Q-90 452-90 446T-84 440H-42L-118 312H-128Q-134 312-134 306T-128 300Z"/>
-          <path class="stroke" stroke-width="13" d="M-106 330C-172 322-168 404-66 398"/>
-          <path d="M-104 552H104Q116 600 108 636Q106 644 98 644H-98Q-106 644-108 636Q-116 600-104 552Z"/>
-        </g>
-        <path class="paper" d="M-120 300L-134 274Q-66 288 0 280T134 274L120 300Z"/>
-        <path class="glass" d="M-48 452H48V472Q92 500 104 552H-104Q-92 500-48 472Z"/>
-      </svg>
-      <div class="counter"></div>
-    </div>
-    <header class="welcome-brand">
-      <img class="logo" data-logo alt="" width="56" height="56">
-      <div>
-        <p class="cafe-name" data-cafe="name"></p>
-        <p class="welcome-outlet" data-cafe="outlet"></p>
-      </div>
+    <header class="brand">
+      <img class="logo" data-logo alt="" width="64" height="64">
+      <p class="brand-name" data-cafe="name"></p>
+      <p class="muted" data-cafe="outlet"></p>
     </header>
-    <h1 id="reward-line" tabindex="-1"></h1>
-    <a class="button button-light" href="#join">Join and get your first stamp</a>
+    <div class="welcome-copy">
+      <h1 id="reward-line" tabindex="-1"></h1>
+      <p class="lead" id="welcome-lead"></p>
+    </div>
+    <div class="preview" aria-hidden="true"><div class="stamps" id="preview-stamps"></div></div>
+    <div class="welcome-action">
+      <a class="button" href="#join">Join and get your first stamp</a>
+      <p class="note">No app to install.</p>
+    </div>
   </main>
 
   <!-- 2. Join form -->
-  <main class="screen" data-screen="join" hidden>
+  <main class="screen narrow" data-screen="join" hidden>
     <header class="topbar">
       <img class="logo" data-logo alt="" width="48" height="48">
       <div>
         <p class="topbar-name" data-cafe="name"></p>
         <p class="muted" data-cafe="outlet"></p>
       </div>
+      <a class="topbar-link" href="#">Back</a>
     </header>
-    <h1 tabindex="-1">Get your first stamp</h1>
+    <h1 tabindex="-1">Your first stamp is waiting</h1>
     <form id="join-form" novalidate>
       <div class="field">
         <label for="name">Name</label>
-        <input id="name" type="text" autocomplete="given-name" autocapitalize="words" maxlength="40" enterkeyhint="next" aria-describedby="name-error">
+        <input id="name" type="text" autocomplete="given-name" autocapitalize="words" maxlength="40" required enterkeyhint="next" aria-describedby="name-error">
         <p class="error" id="name-error" role="alert"></p>
       </div>
       <div class="field">
         <label for="phone">Mobile number</label>
         <div class="prefixed">
           <span id="phone-prefix">+91</span>
-          <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="done" aria-describedby="phone-prefix phone-error">
+          <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required enterkeyhint="done" aria-describedby="phone-prefix phone-error">
         </div>
         <p class="error" id="phone-error" role="alert"></p>
       </div>
       <label class="consent" for="consent">
-        <input id="consent" type="checkbox" autocomplete="off">
+        <input id="consent" type="checkbox" autocomplete="off" required aria-describedby="consent-error">
         <span>I agree to get rewards and offers on WhatsApp.</span>
       </label>
+      <p class="error consent-error" id="consent-error" role="alert"></p>
       <button class="button" id="join-button" type="submit" disabled>Get my card</button>
-      <p class="muted note">We only use your number for this café’s rewards.</p>
+      <p class="note">We only use your number for this café’s rewards.</p>
     </form>
   </main>
 
   <!-- 3, 4 and 5. Stamp card, home screen tip, reward ready -->
-  <main class="screen" data-screen="card" hidden>
-    <header class="topbar">
-      <button class="logo-button" id="demo-trigger" type="button" aria-label="Café logo">
-        <img class="logo" data-logo alt="" width="48" height="48">
-      </button>
-      <div>
-        <p class="topbar-name" data-cafe="name"></p>
-        <p class="muted" data-cafe="outlet"></p>
-      </div>
-    </header>
-
-    <h1 id="card-name" tabindex="-1"></h1>
-    <p class="thanks" id="thanks" role="status" hidden>Thanks for coming back.</p>
+  <main class="screen card-screen" data-screen="card" hidden>
+    <div class="greeting">
+      <button class="demo-toggle" id="demo-toggle" type="button" aria-expanded="false" aria-controls="demo-dock">Demo</button>
+      <h1 id="card-name" tabindex="-1"></h1>
+      <p class="lead" id="card-lead" role="status"></p>
+    </div>
 
     <section class="card" id="card" aria-label="Stamp card">
+      <header class="card-head">
+        <img class="logo" data-logo alt="" width="48" height="48">
+        <div>
+          <p class="card-cafe" data-cafe="name"></p>
+          <p class="card-outlet" data-cafe="outlet"></p>
+        </div>
+      </header>
       <div id="ready-message" role="status" hidden>
         <h2 id="ready-title"></h2>
         <p>Show this screen at the counter.</p>
       </div>
-      <ol class="stamps" id="stamps" role="img"></ol>
-      <p class="progress" id="progress" aria-live="polite">
-        <strong id="progress-count"></strong> <span id="progress-left"></span>
-      </p>
+      <div class="stamps" id="stamps" role="img"></div>
+      <div class="progress" id="progress" aria-live="polite">
+        <p><strong id="progress-count"></strong></p>
+        <p id="progress-left"></p>
+      </div>
       <div class="code">
         <p>Your code</p>
         <p class="code-value" id="card-code"></p>
@@ -134,8 +120,8 @@
 
     <section class="tip" id="tip" aria-labelledby="tip-title">
       <div class="tip-head">
-        <h2 id="tip-title">Add this card to your home screen so it’s always one tap away.</h2>
-        <button class="icon-button" id="tip-close" type="button" aria-label="Dismiss tip">
+        <h2 id="tip-title">Keep your loyalty card one tap away.</h2>
+        <button class="icon-button" id="tip-close" type="button" aria-label="Dismiss home screen tip">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
@@ -144,26 +130,20 @@
         <button type="button" id="tab-android" aria-pressed="false">Android</button>
       </div>
       <ol class="steps" id="steps-iphone">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>Tap Share</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Tap Add to Home Screen</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>Tap the Share icon in Safari</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Select Add to Home Screen</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Confirm Add</li>
       </ol>
       <ol class="steps" id="steps-android" hidden>
-        <li><svg class="icon icon-upright" aria-hidden="true"><use href="#i-menu"/></svg>Tap the menu</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Tap Add to Home screen</li>
+        <li><svg class="icon icon-upright" aria-hidden="true"><use href="#i-menu"/></svg>Open the browser menu</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Select Add to Home screen</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Confirm</li>
       </ol>
     </section>
-
-    <div class="demo-bar" id="demo-bar" hidden>
-      <button class="button" id="demo-stamp" type="button"></button>
-      <div class="demo-links">
-        <a href="#staff">Staff screen</a>
-        <button type="button" id="demo-reset">Start over</button>
-      </div>
-    </div>
   </main>
 
   <!-- 6. Staff -->
-  <main class="screen" data-screen="staff" hidden>
+  <main class="screen narrow" data-screen="staff" hidden>
     <header class="topbar">
       <img class="logo" data-logo alt="" width="48" height="48">
       <div>
@@ -202,11 +182,24 @@
     </div>
   </main>
 
+  <!-- Presenter controls, opened from the small Demo button on the card screen -->
+  <section class="demo-dock" id="demo-dock" aria-label="Demo controls" hidden>
+    <div class="demo-main">
+      <button class="button" id="demo-stamp" type="button">Add stamp</button>
+      <button class="button button-outline" id="demo-redeem" type="button">Redeem</button>
+    </div>
+    <div class="demo-links">
+      <a href="#staff">Staff screen</a>
+      <button type="button" id="demo-reset">Reset demo</button>
+      <button type="button" id="demo-close">Hide</button>
+    </div>
+  </section>
+
   <div class="toast" id="toast" role="status">
     <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>
     <div>
-      <strong>WhatsApp sent</strong>
-      <p id="toast-text"></p>
+      <strong id="toast-text"></strong>
+      <p>Simulated for this prototype.</p>
     </div>
   </div>
 
